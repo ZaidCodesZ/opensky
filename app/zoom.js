@@ -82,9 +82,14 @@ function inside(value, start, size, length) {
   );
 }
 function translate(step, crop, bounds) {
-  if (step.action === "wait") return step;
+  if (
+    step.action === "wait" ||
+    (step.action === "doodle" &&
+      ["clear", "mindmap", "flowchart", "compare"].includes(step.kind))
+  )
+    return step;
   const { x, y, w, h } = crop;
-  const mark = ["box", "line"].includes(step.action);
+  const mark = ["box", "line", "doodle"].includes(step.action);
   if (
     !mark &&
     !["move", "click", "double_click", "right_click", "label"].includes(
@@ -99,8 +104,10 @@ function translate(step, crop, bounds) {
     y: y + (step.y * h) / 1000,
   };
   if (mark) {
-    point.w = Math.min((step.w * w) / 1000, 1000 - point.x);
-    point.h = Math.min((step.h * h) / 1000, 1000 - point.y);
+    if (step.w != null)
+      point.w = Math.min((step.w * w) / 1000, 1000 - point.x);
+    if (step.h != null)
+      point.h = Math.min((step.h * h) / 1000, 1000 - point.y);
   } else if (
     !inside(point.x, x, w, bounds?.width) ||
     !inside(point.y, y, h, bounds?.height)

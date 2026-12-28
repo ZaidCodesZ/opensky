@@ -597,7 +597,7 @@ class Gemini {
         const step = { ...turn.builtin };
         if (first.effect !== "none") step.effect = first.effect;
         batches[0] = validate([step]);
-      } else if (!["label", "box"].includes(first.action)) {
+      } else if (!["label", "box", "doodle"].includes(first.action)) {
         throw Error("A pointing request can only draw a marker.");
       } else batches[0] = [first];
     }

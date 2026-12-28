@@ -159,7 +159,8 @@ const { bringForward } = require("./controls/forward-mac");
 const { Numbers, numberCommand } = require("./controls/numbers");
 const { platformAccess } = require("./controls/platform");
 const { clickPatch, pointTarget } = require("./controls/map");
-const { closeLabelWorker } = require("./pointing");
+const { closeLabelWorker, readWords } = require("./pointing");
+const { snapToWordBox } = require("./doodle");
 const { isWorkflow, managesWorkflows, workflow } = require("./workflows");
 const { learningCommand, WorkflowLesson } = require("./workflow-learning");
 const {
@@ -2328,7 +2329,44 @@ function coverScreen() {
   // Between displays with another scale, Windows sizes a window for the old one.
   if (windows && multiple()) overlay.setBounds(bounds);
 }
+async function markDoodle(s) {
+  if (!overlay || overlay.isDestroyed()) return;
+  if (s.kind === "clear") return clearOverlay();
+  let step = s;
+  // Hybrid exact grounding: snap word/phrase circles, highlights, and underlines
+  // to Opensky's built-in tesseract-wasm OCR pixel boxes when target text is supplied.
+  if (
+    s.target &&
+    ["circle", "highlight", "underline"].includes(s.kind) &&
+    typeof media === "function"
+  ) {
+    try {
+      const frame = await media("frame");
+      const ocr = frame && (await readWords(frame));
+      const snapped =
+        ocr &&
+        snapToWordBox(ocr.words, s.target, ocr.width, ocr.height, {
+          x: s.x,
+          y: s.y,
+          w: s.w,
+          h: s.h,
+        });
+      if (snapped) step = { ...s, ...snapped };
+    } catch {
+      // Fall back cleanly to the model's coordinates if OCR times out.
+    }
+  }
+  redraw?.leave();
+  coverScreen();
+  overlay.showInactive();
+  sendMark(step);
+  clearTimeout(clearMarks);
+  clearTimeout(pointerTimer);
+  const longStudy = ["mindmap", "flowchart", "compare"].includes(s.kind);
+  clearMarks = setTimeout(clearOverlay, longStudy ? 60000 : 18000);
+}
 function mark(s, center) {
+  if (s.action === "doodle") return markDoodle(s);
   if (!overlay || overlay.isDestroyed()) return;
   redraw?.leave();
   coverScreen();
@@ -2502,7 +2540,7 @@ function countInput() {
 }
 async function act(steps, localOnly = false, checkCapture) {
   validate(steps);
-  if (!steps.every((s) => ["label", "line", "box", "wait"].includes(s.action)))
+  if (!steps.every((s) => ["label", "line", "box", "doodle", "wait"].includes(s.action)))
     acted = true;
   const current = lesson;
   if (!current || current.editor)
@@ -2788,7 +2826,7 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
     }
     if (
       (driver.hypr && a === "open") ||
-      !["label", "line", "box", "open", "record"].includes(a)
+      !["label", "line", "box", "doodle", "open", "record"].includes(a)
     )
       await check();
     status(doing(s));
@@ -2939,8 +2977,9 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
       if (guard.unverified) break;
       continue;
     }
-    if (["label", "box", "line"].includes(a)) {
-      mark(s);
+    if (["label", "box", "line", "doodle"].includes(a)) {
+      if (a === "doodle") await markDoodle(s);
+      else mark(s);
       continue;
     }
     if (a === "copy_region") {
@@ -3739,7 +3778,7 @@ function runWorkflow(input, voice, failed) {
 async function waylandCommand(event, input) {
   if (!bar?.isFocused() || event.sender !== bar.webContents) return;
   const step = shortcuts.match(input, config.language);
-  if (!["scroll", "copy_region", "open", "label"].includes(step?.action))
+  if (!["scroll", "copy_region", "open", "label", "doodle"].includes(step?.action))
     return end("note", tr(localOnlyMessage));
   cancel();
   const token = epoch;
@@ -3747,7 +3786,7 @@ async function waylandCommand(event, input) {
   ui("busy", true);
   try {
     validate([step]);
-    if (step.action === "open" || step.action === "label") {
+    if (step.action === "open" || step.action === "label" || step.action === "doodle") {
       bar.hide();
       if (step.action === "open") await openLocal(step.text, guard.signal);
       else mark(step);

@@ -6,6 +6,7 @@ const {
 } = require("./languages");
 const { shortcut } = require("./shortcuts");
 const { windowsApps } = require("./windows-apps");
+const { DOODLE_KINDS, validateDoodleStep } = require("./doodle");
 const folders = ["desktop", "downloads", "documents", "pictures", "videos"];
 const programs = {
   calendar: ["Calendar", "outlookcal:"],
@@ -162,6 +163,8 @@ function local(input, language, platform = process.platform) {
   if (typed && typed[1].trim()) return { action: "type", text: typed[1] };
   const label = /^label ([\s\S]+)$/i.exec(input.trim());
   if (label) return { action: "label", text: label[1], x: 500, y: 400 };
+  if (/^(?:clear|hide|erase|remove)\s+(?:the\s+)?(?:doodles?|drawings?|maps?|annotations?)$/i.test(input.trim()))
+    return { action: "doodle", kind: "clear", x: 0, y: 0 };
   if (chineseCommands(language)) {
     if (
       /^(?:打开|打開|开启|開啟) *(?:Google +)?Chrome[。！.!]?$/i.test(
@@ -297,6 +300,7 @@ const actions = [
   "label",
   "box",
   "line",
+  "doodle",
   "copy_region",
   "record",
   "wait",
@@ -346,6 +350,42 @@ const tool = {
             seconds: {
               type: "number",
               description: "Recording length, 1–15 seconds",
+            },
+            kind: {
+              type: "string",
+              enum: DOODLE_KINDS,
+              description:
+                "Only for action=doodle. Use circle/highlight/underline/arrow/bracket/heart/path for annotations, mindmap/flowchart/compare for full visual maps, clear to erase.",
+            },
+            target: {
+              type: "string",
+              description:
+                "Only for doodle circle/highlight/underline: exact on-screen word or short phrase so Opensky snaps tightly to its OCR pixel bounds.",
+            },
+            color: {
+              type: "string",
+              description:
+                "Optional doodle color: sky, ice, ok, warn, stop, indigo, accent, primary, or #RRGGBB.",
+            },
+            stroke: {
+              type: "string",
+              description: "Optional pen weight: auto (default), thin, normal, or bold.",
+            },
+            dashed: {
+              type: "boolean",
+              description: "Optional dashed line style for doodle circle/arrow/path.",
+            },
+            dim: {
+              type: "number",
+              minimum: 0,
+              maximum: 0.76,
+              description:
+                "Optional frosted backdrop dim (0..0.76) behind mindmap/flowchart/compare.",
+            },
+            spec: {
+              type: "string",
+              description:
+                "JSON string for structured doodles: mindmap {title,root,subtitle,branches:[{title,detail,color,items}]}, flowchart {title,direction,steps:[{title,detail,edge,color}]}, compare {title,left_title,right_title,rows:[[a,b]]}, bracket {side}, arrow {curve}, heart {fill}, path {points:[[x,y],...],closed,fill}.",
             },
             effect: {
               type: "string",
@@ -531,6 +571,11 @@ function validate(steps) {
         "Record 1–15 seconds",
         "Give seconds as a whole number.",
       );
+    if (a === "doodle") {
+      const err = validateDoodleStep(s);
+      if (err) throw new InvalidPlan("Invalid doodle", err);
+      continue;
+    }
     if (
       ["move", "label", "line", "box", "copy_region"].includes(a) ||
       x != null ||

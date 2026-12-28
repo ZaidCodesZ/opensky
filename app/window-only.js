@@ -50,7 +50,7 @@ function* scopedText(text, mac) {
 }
 function scopedBatch(steps) {
   for (const step of steps) {
-    if (["label", "line", "box", "wait"].includes(step.action)) continue;
+    if (["label", "line", "box", "doodle", "wait"].includes(step.action)) continue;
     if (
       step.action === "click" &&
       Number.isFinite(step.x) &&
