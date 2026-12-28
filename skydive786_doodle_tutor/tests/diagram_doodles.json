@@ -1,0 +1,70 @@
+{
+  "explanation": "In the thylakoid, light energy charges up ATP and NADPH. Follow the arrow to the Calvin Cycle in the stroma, which uses that chemical energy to build glucose from carbon dioxide.",
+  "shapes": [
+    {
+      "type": "circle",
+      "cx": 0.2742,
+      "cy": 0.5815,
+      "rx": 0.0402,
+      "ry": 0.0262,
+      "color": "#FF3B30",
+      "label": "Light stage",
+      "label_pos": "below"
+    },
+    {
+      "type": "box",
+      "x1": 0.45,
+      "y1": 0.4296,
+      "x2": 0.5068,
+      "y2": 0.4824,
+      "color": "#FF9500",
+      "label": "Energy carrier"
+    },
+    {
+      "type": "arrow",
+      "x1": 0.5078,
+      "y1": 0.456,
+      "x2": 0.6536,
+      "y2": 0.5317,
+      "color": "#0A84FF"
+    },
+    {
+      "type": "circle",
+      "cx": 0.7081,
+      "cy": 0.5417,
+      "rx": 0.064,
+      "ry": 0.0359,
+      "color": "#AF52DE",
+      "label": "Makes glucose"
+    },
+    {
+      "type": "underline",
+      "x1": 0.5344,
+      "y1": 0.9269,
+      "x2": 0.6052,
+      "y2": 0.9269,
+      "color": "#FF3B30"
+    },
+    {
+      "type": "text",
+      "x": 0.6198,
+      "y": 0.2963,
+      "text": "2nd stage uses ATP + NADPH",
+      "color": "#0A84FF"
+    }
+  ],
+  "_ground_truth_targets": {
+    "Thylakoid": [
+      0.2742,
+      0.5815
+    ],
+    "ATP": [
+      0.4784,
+      0.456
+    ],
+    "Calvin Cycle": [
+      0.7081,
+      0.5417
+    ]
+  }
+}

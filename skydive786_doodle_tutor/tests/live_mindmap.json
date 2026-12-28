@@ -1,0 +1,64 @@
+{
+  "backdrop_dim": 0.56,
+  "explanation": "Photosynthesis do linked steps me hota hai: Thylakoid me Light Reactions (ATP, NADPH, O2) aur Stroma me Calvin Cycle jo CO2 ko Glucose me badalta hai.",
+  "shapes": [
+    {
+      "type": "mindmap",
+      "cx": 0.5,
+      "cy": 0.52,
+      "w": 0.86,
+      "h": 0.72,
+      "title": "Photosynthesis Mental Map",
+      "root": "Photosynthesis",
+      "subtitle": "Light Energy -> Glucose",
+      "color": "#38BDF8",
+      "branches": [
+        {
+          "title": "Site: Chloroplast",
+          "detail": "Plant cell organelle with two zones",
+          "color": "#34C759",
+          "items": [
+            "Thylakoid",
+            "Stroma Fluid"
+          ]
+        },
+        {
+          "title": "Inputs Needed",
+          "detail": "Chlorophyll traps sunlight with water & CO2",
+          "color": "#FF9500",
+          "items": [
+            "Sunlight + H2O",
+            "CO2 gas"
+          ]
+        },
+        {
+          "title": "1. Light Reactions",
+          "detail": "In Thylakoid: water splits, energy charged",
+          "color": "#38BDF8",
+          "items": [
+            "ATP & NADPH",
+            "O2 released"
+          ]
+        },
+        {
+          "title": "2. Calvin Cycle",
+          "detail": "In Stroma: ATP & NADPH fix CO2",
+          "color": "#FFD60A",
+          "items": [
+            "Carbon fixation",
+            "Light-independent"
+          ]
+        },
+        {
+          "title": "Final Output",
+          "detail": "Solar energy stored as sugar fuel",
+          "color": "#AF52DE",
+          "items": [
+            "Glucose",
+            "Oxygen"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "explanation": "There are two classic off-by-one bugs here. First, circle low less than high and change it to low less than or equal to high so single-element ranges get checked. Second, high equals mid should be high equals mid minus one so the search space always shrinks.",
+  "shapes": [
+    {
+      "type": "circle",
+      "cx": 0.2255,
+      "cy": 0.2949,
+      "rx": 0.0645,
+      "ry": 0.0294,
+      "color": "#FF3B30"
+    },
+    {
+      "type": "underline",
+      "x1": 0.1562,
+      "y1": 0.3778,
+      "x2": 0.3839,
+      "y2": 0.3778,
+      "color": "#34C759"
+    },
+    {
+      "type": "box",
+      "x1": 0.1896,
+      "y1": 0.7139,
+      "x2": 0.301,
+      "y2": 0.7574,
+      "color": "#FF9500"
+    },
+    {
+      "type": "arrow",
+      "x1": 0.7292,
+      "y1": 0.2222,
+      "x2": 0.295,
+      "y2": 0.2869,
+      "color": "#0A84FF"
+    },
+    {
+      "type": "text",
+      "x": 0.7188,
+      "y": 0.1778,
+      "text": "Fix 1: use low <= high",
+      "color": "#0A84FF"
+    },
+    {
+      "type": "text",
+      "x": 0.7292,
+      "y": 0.7176,
+      "text": "Fix 2: high = mid - 1",
+      "color": "#FF9500"
+    }
+  ],
+  "_ground_truth_targets": {
+    "low < high": [
+      0.2255,
+      0.2949
+    ],
+    "high = mid": [
+      0.2453,
+      0.7356
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+# Only Pillow and PyAudioWPatch are required (PyAudioWPatch captures Windows WASAPI
+# internal speaker loopback). Win32 overlay, DPI, hotkeys, wake-word, and HTTP use
+# Python stdlib and built-in Windows APIs.
+pillow>=10.0.0
+PyAudioWPatch>=0.2.12

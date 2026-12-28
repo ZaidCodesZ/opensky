@@ -1,0 +1,68 @@
+{
+  "backdrop_dim": 0.52,
+  "explanation": "Comparing low < high vs low <= high and showing binary search flow.",
+  "shapes": [
+    {
+      "type": "compare",
+      "x": 0.12,
+      "y": 0.18,
+      "w": 0.76,
+      "h": 0.35,
+      "title": "Condition Comparison",
+      "left_title": "low < high",
+      "right_title": "low <= high",
+      "left_color": "#38BDF8",
+      "right_color": "#34D399",
+      "rows": [
+        [
+          "Loop terminates when low == high",
+          "Loop checks when low == high"
+        ],
+        [
+          "Requires post-loop check for single element",
+          "Processes single-element range correctly"
+        ],
+        [
+          "Used with high = len(nums)",
+          "Used with high = len(nums) - 1"
+        ]
+      ]
+    },
+    {
+      "type": "flowchart",
+      "x": 0.12,
+      "y": 0.58,
+      "w": 0.76,
+      "h": 0.32,
+      "direction": "horizontal",
+      "title": "Binary Search Flow",
+      "color": "#38BDF8",
+      "steps": [
+        {
+          "title": "Initialize",
+          "detail": "low=0, high=len-1",
+          "color": "#FF3B30",
+          "edge": "check"
+        },
+        {
+          "title": "Find Mid",
+          "detail": "mid = (low+high)//2",
+          "color": "#0A84FF",
+          "edge": "compare"
+        },
+        {
+          "title": "Check Target",
+          "detail": "nums[mid] == target?",
+          "color": "#FF9500",
+          "edge": "adjust"
+        },
+        {
+          "title": "Update Bounds",
+          "detail": "low/high shift",
+          "color": "#34C759",
+          "edge": "repeat"
+        }
+      ]
+    }
+  ]
+}
